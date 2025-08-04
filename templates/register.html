@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>會員註冊 - BCI商會引薦系統</title>
+    <link rel="stylesheet" href="../styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+        }
+        
+        .auth-card {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .auth-header h1 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+        }
+        
+        .auth-header p {
+            color: #666;
+            font-size: 1rem;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .required {
+            color: #e74c3c;
+        }
+        
+        .btn-auth {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1rem;
+        }
+        
+        .btn-auth:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .auth-links {
+            text-align: center;
+            margin-top: 2rem;
+        }
+        
+        .auth-links a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .auth-links a:hover {
+            text-decoration: underline;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            border: 1px solid #bbdefb;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            color: #1565c0;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .auth-card {
+                padding: 2rem;
+                margin: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1><i class="fas fa-handshake"></i> BCI商會</h1>
+                <p>會員註冊申請</p>
+            </div>
+            
+            <div class="info-box">
+                <i class="fas fa-info-circle"></i>
+                <strong>註冊須知：</strong>提交申請後，需要等待管理員審核通過才能正式成為會員。
+            </div>
+            
+            <div id="alertMessage" class="alert"></div>
+            
+            <form id="registerForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="name">真實姓名 <span class="required">*</span></label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">密碼 <span class="required">*</span></label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">電子郵箱 <span class="required">*</span></label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone">聯絡電話</label>
+                    <input type="tel" id="phone" name="phone" placeholder="例：0912-345-678">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="company">公司名稱 <span class="required">*</span></label>
+                        <input type="text" id="company" name="company" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="position">職位 <span class="required">*</span></label>
+                        <input type="text" id="position" name="position" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="industry">所屬行業 <span class="required">*</span></label>
+                        <select id="industry" name="industry" required onchange="toggleCustomIndustry()">
+                            <option value="">請選擇行業</option>
+                            <option value="科技業">科技業</option>
+                            <option value="金融業">金融業</option>
+                            <option value="製造業">製造業</option>
+                            <option value="貿易業">貿易業</option>
+                            <option value="建築業">建築業</option>
+                            <option value="餐飲業">餐飲業</option>
+                            <option value="零售業">零售業</option>
+                            <option value="醫療業">醫療業</option>
+                            <option value="教育業">教育業</option>
+                            <option value="服務業">服務業</option>
+                            <option value="汽車業">汽車業</option>
+                            <option value="房地產業">房地產業</option>
+                            <option value="媒體業">媒體業</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="chapter">所屬分會 <span class="required">*</span></label>
+                        <select id="chapter" name="chapter" required>
+                            <option value="">請選擇分會</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group" id="customIndustryGroup" style="display: none;">
+                    <label for="customIndustry">請輸入您的行業 <span class="required">*</span></label>
+                    <input type="text" id="customIndustry" name="customIndustry" placeholder="請輸入您的行業類別">
+                </div>
+                
+                <div class="form-group">
+                    <label for="expertise">專業領域</label>
+                    <textarea id="expertise" name="expertise" placeholder="請簡述您的專業領域和擅長項目..."></textarea>
+                </div>
+                
+                <button type="submit" class="btn-auth">
+                    <i class="fas fa-user-plus"></i> 提交註冊申請
+                </button>
+            </form>
+            
+            <div class="auth-links">
+                <a href="/login">已有帳號？立即登入</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 載入分會列表
+        async function loadChapters() {
+            try {
+                const response = await fetch('/api/chapters');
+                const chapters = await response.json();
+                
+                const chapterSelect = document.getElementById('chapter');
+                chapterSelect.innerHTML = '<option value="">請選擇分會</option>';
+                
+                chapters.forEach(chapter => {
+                    const option = document.createElement('option');
+                    option.value = chapter.id;
+                    option.textContent = `${chapter.name} - ${chapter.location}`;
+                    chapterSelect.appendChild(option);
+                });
+            } catch (error) {
+                console.error('載入分會列表失敗:', error);
+                showAlert('載入分會列表失敗', 'error');
+            }
+        }
+        
+        // 切換自定義行業輸入
+        function toggleCustomIndustry() {
+            const industrySelect = document.getElementById('industry');
+            const customIndustryGroup = document.getElementById('customIndustryGroup');
+            const customIndustryInput = document.getElementById('customIndustry');
+            
+            if (industrySelect.value === '其他') {
+                customIndustryGroup.style.display = 'block';
+                customIndustryInput.required = true;
+            } else {
+                customIndustryGroup.style.display = 'none';
+                customIndustryInput.required = false;
+                customIndustryInput.value = '';
+            }
+        }
+        
+        // 頁面載入時載入分會列表
+        document.addEventListener('DOMContentLoaded', loadChapters);
+        
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            
+            // 處理行業欄位
+            let industry = formData.get('industry');
+            if (industry === '其他') {
+                const customIndustry = formData.get('customIndustry');
+                if (!customIndustry || customIndustry.trim() === '') {
+                    showAlert('請輸入您的行業類別', 'error');
+                    return;
+                }
+                industry = customIndustry.trim();
+            }
+            
+            // 使用真實姓名作為用戶名
+            const name = formData.get('name');
+            const data = {
+                username: name, // 使用真實姓名作為用戶名
+                password: formData.get('password'),
+                name: name,
+                email: formData.get('email'),
+                phone: formData.get('phone'),
+                company: formData.get('company'),
+                position: formData.get('position'),
+                industry: industry,
+                expertise: formData.get('expertise'),
+                chapter_id: parseInt(formData.get('chapter'))
+            };
+            
+            // 基本驗證
+            if (data.password.length < 6) {
+                showAlert('密碼長度至少需要6個字符', 'error');
+                return;
+            }
+            
+            if (!data.chapter_id) {
+                showAlert('請選擇所屬分會', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert(result.message, 'success');
+                    setTimeout(() => {
+                        window.location.href = '/login';
+                    }, 2000);
+                } else {
+                    showAlert(result.message, 'error');
+                }
+            } catch (error) {
+                showAlert('註冊失敗，請稍後再試', 'error');
+            }
+        });
+        
+        function showAlert(message, type) {
+            const alertDiv = document.getElementById('alertMessage');
+            alertDiv.textContent = message;
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.style.display = 'block';
+            
+            if (type === 'success') {
+                setTimeout(() => {
+                    alertDiv.style.display = 'none';
+                }, 5000);
+            }
+        }
+    </script>
+</body>
+</html>

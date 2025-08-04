@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理員後台 - BCI商會引薦系統</title>
+    <link rel="stylesheet" href="../styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .admin-header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .admin-header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .admin-logo h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+        
+        .admin-logo i {
+            margin-right: 10px;
+            color: #e74c3c;
+        }
+        
+        .admin-nav {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+        
+        .admin-nav .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .admin-nav .nav-link:hover,
+        .admin-nav .nav-link.active {
+            background-color: rgba(231, 76, 60, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .admin-user {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .admin-badge {
+            background: #e74c3c;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .btn-logout {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-logout:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .admin-main {
+            padding: 2rem 0;
+            min-height: calc(100vh - 80px);
+        }
+        
+        .admin-section {
+            display: none;
+        }
+        
+        .admin-section.active {
+            display: block;
+        }
+        
+        .section-title {
+            color: #2c3e50;
+            margin-bottom: 2rem;
+            font-size: 2rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .pending-members-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+        
+        .member-application {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            padding: 2rem;
+            border-left: 4px solid #f39c12;
+        }
+        
+        .member-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+        
+        .member-info h3 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+            font-size: 1.3rem;
+        }
+        
+        .member-info .username {
+            color: #666;
+            font-size: 0.9rem;
+            background: #f8f9fa;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        
+        .application-date {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .member-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #555;
+            margin-bottom: 0.5rem;
+        }
+        
+        .detail-item i {
+            color: #667eea;
+            width: 20px;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            color: #2c3e50;
+            min-width: 80px;
+            flex-shrink: 0;
+        }
+        
+        .member-expertise {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .member-expertise h4 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+        
+        .member-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+        
+        .btn-approve {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-approve:hover {
+            background: #229954;
+            transform: translateY(-2px);
+        }
+        
+        .btn-reject {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-reject:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #666;
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: #ddd;
+        }
+        
+        .empty-state h3 {
+            margin-bottom: 0.5rem;
+            color: #999;
+        }
+        
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        
+        .admin-stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .admin-stat-card i {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .admin-stat-card h3 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .admin-stat-card .number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .pending-icon {
+            color: #f39c12;
+        }
+        
+        .approved-icon {
+            color: #27ae60;
+        }
+        
+        .rejected-icon {
+            color: #e74c3c;
+        }
+        
+        .total-icon {
+            color: #667eea;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        /* 分會管理樣式 */
+        .chapters-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+        
+        .chapter-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            padding: 2rem;
+            border-left: 4px solid #667eea;
+        }
+        
+        .chapter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+        
+        .chapter-info h3 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+            font-size: 1.3rem;
+        }
+        
+        .chapter-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .chapter-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .chapter-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+        
+        .btn-view-members {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-view-members:hover {
+            background: #2980b9;
+        }
+        
+        .btn-edit {
+            background: #f39c12;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-edit:hover {
+            background: #e67e22;
+        }
+        
+        .btn-delete {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-delete:hover {
+            background: #c0392b;
+        }
+        
+        .btn-clear-members {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .btn-clear-members:hover {
+            background: #c0392b;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(231, 76, 60, 0.3);
+        }
+        
+        .btn-clear-members:active {
+            transform: translateY(0);
+        }
+        
+        /* 成員列表樣式 */
+        .members-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        .members-table th,
+        .members-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .members-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .members-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .member-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .members-summary {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .members-stats {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        /* 模態框樣式 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .modal-header h3 {
+            color: #2c3e50;
+            margin: 0;
+        }
+        
+        .close {
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: #000;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+        }
+        
+        .btn-cancel {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-cancel:hover {
+            background: #5a6268;
+        }
+    </style>
+</head>
+<body>
+    <header class="admin-header">
+        <div class="container">
+            <div class="admin-logo">
+                <h1><i class="fas fa-shield-alt"></i> BCI商會管理後台</h1>
+            </div>
+            <nav class="admin-nav">
+                <a href="#dashboard" class="nav-link active">總覽</a>
+                <a href="#pending" class="nav-link">待審核會員</a>
+                <a href="#chapters" class="nav-link">分會管理</a>
+                <div class="admin-user">
+                    <span class="admin-badge">管理員</span>
+                    <button class="btn-logout" onclick="logout()" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i> 登出
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="admin-main">
+        <div class="container">
+            <div id="alertMessage" class="alert"></div>
+            
+            <!-- 調試信息顯示區域 -->
+            <div id="debugInfo" style="background: #f0f0f0; padding: 10px; margin: 10px; border-radius: 5px; font-family: monospace; font-size: 12px; max-height: 200px; overflow-y: auto;">
+                <strong>調試信息：</strong><br>
+                <div id="debugLog">等待事件...</div>
+            </div>
+            
+            <!-- 總覽頁面 -->
+            <section id="dashboard" class="admin-section active">
+                <h2 class="section-title">
+                    <i class="fas fa-chart-bar"></i>
+                    系統總覽
+                </h2>
+                
+                <div class="stats-overview" id="statsOverview">
+                    <!-- 統計數據將動態載入 -->
+                </div>
+            </section>
+
+            <!-- 待審核會員頁面 -->
+            <section id="pending" class="admin-section">
+                <h2 class="section-title">
+                    <i class="fas fa-user-clock"></i>
+                    待審核會員申請
+                </h2>
+                
+                <div class="pending-members-grid" id="pendingMembersGrid">
+                    <!-- 待審核會員將動態載入 -->
+                </div>
+            </section>
+
+            <!-- 分會管理頁面 -->
+            <section id="chapters" class="admin-section">
+                <h2 class="section-title">
+                    <i class="fas fa-building"></i>
+                    分會管理
+                </h2>
+                
+                <div style="margin-bottom: 2rem; display: flex; gap: 1rem; align-items: center;">
+                    <button class="btn-approve" onclick="showAddChapterModal()">
+                        <i class="fas fa-plus"></i> 新增分會
+                    </button>
+                    <button class="btn-clear-members" onclick="showClearMembersConfirm()">
+                        <i class="fas fa-trash-alt"></i> 清空會員資料
+                    </button>
+                </div>
+                
+                <div class="chapters-grid" id="chaptersGrid">
+                    <!-- 分會列表將動態載入 -->
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- 成員列表模態框 -->
+    <div id="membersModal" class="modal">
+        <div class="modal-content" style="max-width: 1000px;">
+            <div class="modal-header">
+                <h3 id="membersModalTitle">分會成員列表</h3>
+                <span class="close" onclick="closeMembersModal()">&times;</span>
+            </div>
+            <div id="membersContent" style="padding: 1rem 0;">
+                <div id="membersLoading" style="text-align: center; padding: 2rem;">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: #667eea;"></i>
+                    <p style="margin-top: 1rem;">載入中...</p>
+                </div>
+                <div id="membersList" style="display: none;">
+                    <!-- 成員列表將在這裡動態生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 確認刪除對話框 -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3>確認刪除</h3>
+                <span class="close" onclick="closeConfirmModal()">&times;</span>
+            </div>
+            <div style="padding: 1rem 0;">
+                <p id="confirmMessage"></p>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeConfirmModal()">取消</button>
+                <button type="button" class="btn-delete" id="confirmDeleteBtn">確認刪除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 清空會員資料確認對話框 -->
+    <div id="clearMembersModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3 style="color: #e74c3c;"><i class="fas fa-exclamation-triangle"></i> 危險操作警告</h3>
+                <span class="close" onclick="closeClearMembersModal()">&times;</span>
+            </div>
+            <div style="padding: 1rem 0;">
+                <div style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+                    <p style="margin: 0; color: #856404; font-weight: bold;">
+                        <i class="fas fa-exclamation-triangle" style="color: #f39c12;"></i> 
+                        此操作將永久刪除所有會員資料，包括：
+                    </p>
+                    <ul style="margin: 0.5rem 0 0 1.5rem; color: #856404;">
+                        <li>所有會員帳號和個人資料</li>
+                        <li>所有引薦記錄</li>
+                        <li>所有會議記錄</li>
+                    </ul>
+                </div>
+                <p style="color: #e74c3c; font-weight: bold; text-align: center;">
+                    此操作無法復原！請確認您真的要清空所有會員資料。
+                </p>
+                <div style="margin-top: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">
+                        請輸入 "清空資料" 來確認此操作：
+                    </label>
+                    <input type="text" id="clearConfirmInput" placeholder="請輸入：清空資料" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeClearMembersModal()">取消</button>
+                <button type="button" class="btn-delete" id="confirmClearBtn" onclick="confirmClearMembers()" disabled>確認清空</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 分會管理模態框 -->
+    <div id="chapterModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">新增分會</h3>
+                <span class="close" onclick="closeChapterModal()">&times;</span>
+            </div>
+            
+            <form id="chapterForm">
+                <input type="hidden" id="chapterId" name="chapterId">
+                
+                <div class="form-group">
+                    <label for="chapterName">分會名稱 <span style="color: #e74c3c;">*</span></label>
+                    <input type="text" id="chapterName" name="name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="chapterLocation">所在地區 <span style="color: #e74c3c;">*</span></label>
+                    <input type="text" id="chapterLocation" name="location" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="chapterDescription">分會描述</label>
+                    <textarea id="chapterDescription" name="description" rows="3" placeholder="請輸入分會的簡介和特色..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="contactPerson">聯絡人</label>
+                    <input type="text" id="contactPerson" name="contact_person" placeholder="負責人姓名">
+                </div>
+                
+                <div class="form-group">
+                    <label for="contactPhone">聯絡電話</label>
+                    <input type="tel" id="contactPhone" name="contact_phone" placeholder="例：02-1234-5678">
+                </div>
+                
+                <div class="form-group">
+                    <label for="contactEmail">聯絡信箱</label>
+                    <input type="email" id="contactEmail" name="contact_email" placeholder="例：contact@chapter.org.tw">
+                </div>
+                
+                <div class="form-group" id="statusGroup" style="display: none;">
+                    <label for="chapterStatus">狀態</label>
+                    <select id="chapterStatus" name="status">
+                        <option value="active">啟用</option>
+                        <option value="inactive">停用</option>
+                    </select>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeChapterModal()">取消</button>
+                    <button type="submit" class="btn-approve" id="submitBtn">新增分會</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 調試函數
+        function debugLog(message) {
+            const debugLogDiv = document.getElementById('debugLog');
+            if (debugLogDiv) {
+                const timestamp = new Date().toLocaleTimeString();
+                debugLogDiv.innerHTML += `<br>[${timestamp}] ${message}`;
+                debugLogDiv.scrollTop = debugLogDiv.scrollHeight;
+            }
+            console.log(message);
+        }
+        
+        // 頁面載入完成後初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            debugLog('DOMContentLoaded fired');
+            setupNavigation();
+            loadDashboardStats();
+            loadPendingMembers();
+            
+            // 綁定分會表單提交事件
+            const chapterForm = document.getElementById('chapterForm');
+            if (chapterForm) {
+                debugLog('Chapter form found, adding event listener');
+                chapterForm.addEventListener('submit', function(e) {
+                    debugLog('Chapter form submitted');
+                    e.preventDefault();
+                    submitChapterForm();
+                });
+            } else {
+                debugLog('Chapter form not found');
+            }
+            
+            // 綁定登出按鈕事件（備用方案）
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                debugLog('Logout button found, adding event listener');
+                logoutBtn.addEventListener('click', function(e) {
+                    debugLog('Logout button clicked via event listener');
+                    e.preventDefault();
+                    logout();
+                });
+            } else {
+                debugLog('Logout button not found');
+            }
+        });
+
+        // 設置導航功能
+        function setupNavigation() {
+            const navLinks = document.querySelectorAll('.admin-nav .nav-link');
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // 移除所有活動狀態
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+                    
+                    // 添加活動狀態
+                    this.classList.add('active');
+                    const targetSection = this.getAttribute('href').substring(1);
+                    document.getElementById(targetSection).classList.add('active');
+                    
+                    // 載入對應數據
+                    if (targetSection === 'pending') {
+                        loadPendingMembers();
+                    } else if (targetSection === 'dashboard') {
+                        loadDashboardStats();
+                    } else if (targetSection === 'chapters') {
+                        loadChapters();
+                    }
+                });
+            });
+        }
+
+        // 載入儀表板統計
+        async function loadDashboardStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const stats = result.stats;
+                    
+                    const statsHtml = `
+                        <div class="admin-stat-card">
+                            <i class="fas fa-user-clock pending-icon"></i>
+                            <h3>待審核申請</h3>
+                            <div class="number">${stats.pendingMembers}</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <i class="fas fa-user-check approved-icon"></i>
+                            <h3>已批准會員</h3>
+                            <div class="number">${stats.approvedMembers}</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <i class="fas fa-user-times rejected-icon"></i>
+                            <h3>已拒絕申請</h3>
+                            <div class="number">${stats.rejectedMembers}</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <i class="fas fa-users total-icon"></i>
+                            <h3>總申請數</h3>
+                            <div class="number">${stats.totalApplications}</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <i class="fas fa-dollar-sign money-icon"></i>
+                            <h3>總引薦金額</h3>
+                            <div class="number">NT$ ${(stats.totalReferralAmount || 0).toLocaleString()}</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <i class="fas fa-handshake referral-icon"></i>
+                            <h3>總引薦數</h3>
+                            <div class="number">${stats.totalReferrals || 0}</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <i class="fas fa-calendar-check meeting-icon"></i>
+                            <h3>總面談數</h3>
+                            <div class="number">${stats.totalMeetings || 0}</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <i class="fas fa-building chapter-icon"></i>
+                            <h3>活躍分會</h3>
+                            <div class="number">${stats.activeChapters || 0}</div>
+                        </div>
+                    `;
+                    
+                    document.getElementById('statsOverview').innerHTML = statsHtml;
+                } else {
+                    console.error('獲取統計數據失敗:', result.message);
+                }
+            } catch (error) {
+                console.error('載入統計數據失敗:', error);
+            }
+        }
+
+        // 載入待審核會員
+        async function loadPendingMembers() {
+            try {
+                const response = await fetch('/api/admin/pending-members');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const pendingMembersGrid = document.getElementById('pendingMembersGrid');
+                    
+                    if (result.members.length === 0) {
+                        pendingMembersGrid.innerHTML = `
+                            <div class="empty-state">
+                                <i class="fas fa-user-check"></i>
+                                <h3>暫無待審核申請</h3>
+                                <p>所有會員申請都已處理完成</p>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    const membersHtml = result.members.map(member => `
+                        <div class="member-application">
+                            <div class="member-header">
+                                <div class="member-info">
+                                    <h3>${member.name}</h3>
+                                    <span class="username">@${member.username}</span>
+                                </div>
+                                <div class="application-date">
+                                    申請時間：${formatDate(member.application_date)}
+                                </div>
+                            </div>
+                            
+                            <div class="member-details">
+                                <div class="detail-item">
+                                    <span class="detail-label">電子郵件：</span>
+                                    <span>${member.email}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">聯絡電話：</span>
+                                    <span>${member.phone || '未提供'}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">公司名稱：</span>
+                                    <span>${member.company}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">職位：</span>
+                                    <span>${member.position}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">行業：</span>
+                                    <span>${member.industry}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">所屬分會：</span>
+                                    <span>${member.chapter_name || '未指定'}</span>
+                                </div>
+                            </div>
+                            
+                            ${member.expertise ? `
+                                <div class="member-expertise">
+                                    <h4>專業領域</h4>
+                                    <p>${member.expertise}</p>
+                                </div>
+                            ` : ''}
+                            
+                            <div class="member-actions">
+                                <button class="btn-reject" data-member-id="${member.id}" data-action="reject">
+                                    拒絕
+                                </button>
+                                <button class="btn-approve" data-member-id="${member.id}" data-action="approve">
+                                    批准
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                    
+                    pendingMembersGrid.innerHTML = membersHtml;
+                    
+                    // 添加事件委託到現有的grid元素
+                    // 先移除可能存在的舊監聽器
+                    const newGrid = pendingMembersGrid.cloneNode(true);
+                    newGrid.id = 'pendingMembersGrid'; // 確保保持ID
+                    pendingMembersGrid.parentNode.replaceChild(newGrid, pendingMembersGrid);
+                    
+                    // 添加事件委託
+                    newGrid.addEventListener('click', function(e) {
+                        debugLog('Member button clicked: ' + e.target.tagName + ' ' + e.target.className);
+                        if (e.target.closest('.btn-approve') || e.target.closest('.btn-reject')) {
+                            const btn = e.target.closest('.btn-approve, .btn-reject');
+                            const memberId = parseInt(btn.dataset.memberId);
+                            const action = btn.dataset.action;
+                            debugLog('Calling handleMemberApplication: ' + memberId + ' ' + action);
+                            handleMemberApplication(memberId, action);
+                        }
+                    });
+                } else {
+                    showAlert(result.message, 'error');
+                }
+            } catch (error) {
+                showAlert('載入待審核會員失敗', 'error');
+            }
+        }
+
+        // 處理會員申請
+        async function handleMemberApplication(memberId, action) {
+            debugLog('handleMemberApplication called: ' + memberId + ' ' + action);
+            const actionText = action === 'approve' ? '批准' : '拒絕';
+            
+            debugLog('Showing confirmation dialog for: ' + actionText);
+            // 暫時移除confirm對話框進行測試
+            // if (!confirm(`確定要${actionText}這個會員申請嗎？`)) {
+            //     debugLog('User cancelled the action');
+            //     return;
+            // }
+            debugLog('Proceeding without confirmation for testing');
+            
+            debugLog('User confirmed, sending POST request...');
+            try {
+                const requestData = {
+                    member_id: memberId,
+                    action: action
+                };
+                debugLog('Request data: ' + JSON.stringify(requestData));
+                
+                const response = await fetch('/api/admin/approve-member', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                debugLog('Response received, status: ' + response.status);
+                const result = await response.json();
+                debugLog('Response data: ' + JSON.stringify(result));
+                
+                if (result.success) {
+                    showAlert(result.message, 'success');
+                    loadPendingMembers();
+                    loadDashboardStats();
+                } else {
+                    showAlert(result.message, 'error');
+                }
+            } catch (error) {
+                debugLog('Error occurred: ' + error.message);
+                showAlert(`${actionText}會員申請失敗`, 'error');
+            }
+        }
+
+        // 登出功能
+        async function logout() {
+            debugLog('Logout function called');
+            debugLog('Proceeding with logout');
+            try {
+                debugLog('Sending logout request to /api/logout');
+                const response = await fetch('/api/logout', { 
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                debugLog('Logout response received: ' + response.status);
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    debugLog('Logout result: ' + JSON.stringify(result));
+                }
+                
+                debugLog('Redirecting to /admin/login');
+                window.location.href = '/admin/login';
+            } catch (error) {
+                debugLog('Logout error: ' + error.message);
+                console.error('Logout error:', error);
+                window.location.href = '/admin/login';
+            }
+        }
+
+        // 格式化日期
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString('zh-TW');
+        }
+
+        // 顯示提示訊息
+        function showAlert(message, type) {
+            const alertDiv = document.getElementById('alertMessage');
+            alertDiv.textContent = message;
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                alertDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        // 分會管理功能
+        let currentEditingChapter = null;
+
+        // 載入分會列表
+        async function loadChapters() {
+            try {
+                const response = await fetch('/api/admin/chapters');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const chaptersGrid = document.getElementById('chaptersGrid');
+                    
+                    if (result.chapters.length === 0) {
+                        chaptersGrid.innerHTML = `
+                            <div class="empty-state">
+                                <i class="fas fa-building"></i>
+                                <h3>暫無分會</h3>
+                                <p>點擊上方按鈕新增第一個分會</p>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    const chaptersHtml = result.chapters.map(chapter => `
+                        <div class="chapter-card">
+                            <div class="chapter-header">
+                                <h3>${chapter.name}</h3>
+                                <span class="chapter-status ${chapter.status}">${chapter.status === 'active' ? '啟用' : '停用'}</span>
+                            </div>
+                            <div class="chapter-info">
+                                <div class="info-item">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span>${chapter.location}</span>
+                                </div>
+                                <div class="info-item">
+                                    <i class="fas fa-users"></i>
+                                    <span>${chapter.member_count} 位會員</span>
+                                </div>
+                                <div class="info-item">
+                                    <i class="fas fa-user"></i>
+                                    <span>${chapter.contact_person}</span>
+                                </div>
+                                <div class="info-item">
+                                    <i class="fas fa-phone"></i>
+                                    <span>${chapter.contact_phone}</span>
+                                </div>
+                                <div class="info-item">
+                                    <i class="fas fa-envelope"></i>
+                                    <span>${chapter.contact_email}</span>
+                                </div>
+                            </div>
+                            ${chapter.description ? `
+                                <div class="chapter-description">
+                                    <p>${chapter.description}</p>
+                                </div>
+                            ` : ''}
+                            <div class="chapter-actions">
+                                <button class="btn-view-members" data-chapter-id="${chapter.id}" data-chapter-name="${chapter.name}">
+                                    <i class="fas fa-users"></i> 查看成員
+                                </button>
+                                <button class="btn-edit" data-chapter-id="${chapter.id}">
+                                    <i class="fas fa-edit"></i> 編輯
+                                </button>
+                                <button class="btn-delete" data-chapter-id="${chapter.id}" data-chapter-name="${chapter.name}">
+                                    <i class="fas fa-trash"></i> 刪除
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                    
+                    chaptersGrid.innerHTML = chaptersHtml;
+                    
+                    // 移除舊的事件監聽器並添加新的
+                    const newChaptersGrid = chaptersGrid.cloneNode(true);
+                    newChaptersGrid.id = 'chaptersGrid'; // 確保保持ID
+                    chaptersGrid.parentNode.replaceChild(newChaptersGrid, chaptersGrid);
+                    
+                    // 添加事件委託
+                    newChaptersGrid.addEventListener('click', function(e) {
+                        debugLog('Chapter button clicked: ' + e.target.tagName + ' ' + e.target.className);
+                        if (e.target.closest('.btn-view-members')) {
+                            const btn = e.target.closest('.btn-view-members');
+                            const chapterId = parseInt(btn.dataset.chapterId);
+                            const chapterName = btn.dataset.chapterName;
+                            debugLog('Calling viewChapterMembers: ' + chapterId + ' ' + chapterName);
+                            viewChapterMembers(chapterId, chapterName);
+                        } else if (e.target.closest('.btn-edit')) {
+                            const chapterId = parseInt(e.target.closest('.btn-edit').dataset.chapterId);
+                            debugLog('Calling editChapter: ' + chapterId);
+                            editChapter(chapterId);
+                        } else if (e.target.closest('.btn-delete')) {
+                            const btn = e.target.closest('.btn-delete');
+                            const chapterId = parseInt(btn.dataset.chapterId);
+                            const chapterName = btn.dataset.chapterName;
+                            debugLog('Calling deleteChapter: ' + chapterId + ' ' + chapterName);
+                            deleteChapter(chapterId, chapterName);
+                        }
+                    });
+                } else {
+                    showAlert(result.message, 'error');
+                }
+            } catch (error) {
+                showAlert('載入分會列表失敗', 'error');
+            }
+        }
+
+        // 顯示新增分會模態框
+        function showAddChapterModal() {
+            debugLog('showAddChapterModal called');
+            currentEditingChapter = null;
+            document.getElementById('modalTitle').textContent = '新增分會';
+            document.getElementById('chapterForm').reset();
+            document.getElementById('statusGroup').style.display = 'none';
+            document.getElementById('submitBtn').textContent = '新增分會';
+            document.getElementById('chapterModal').style.display = 'block';
+        }
+
+        // 編輯分會
+        async function editChapter(chapterId) {
+            try {
+                const response = await fetch('/api/admin/chapters');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const chapter = result.chapters.find(c => c.id === chapterId);
+                    if (chapter) {
+                        currentEditingChapter = chapterId;
+                        document.getElementById('modalTitle').textContent = '編輯分會';
+                        document.getElementById('chapterName').value = chapter.name;
+                        document.getElementById('chapterLocation').value = chapter.location;
+                        document.getElementById('chapterDescription').value = chapter.description || '';
+                        document.getElementById('contactPerson').value = chapter.contact_person;
+                        document.getElementById('contactPhone').value = chapter.contact_phone;
+                        document.getElementById('contactEmail').value = chapter.contact_email;
+                        document.getElementById('chapterStatus').value = chapter.status;
+                        document.getElementById('statusGroup').style.display = 'block';
+                        document.getElementById('submitBtn').textContent = '更新分會';
+                        document.getElementById('chapterModal').style.display = 'block';
+                    }
+                }
+            } catch (error) {
+                showAlert('載入分會資料失敗', 'error');
+            }
+        }
+
+        // 刪除分會
+        function deleteChapter(chapterId, chapterName) {
+            debugLog(`deleteChapter called with ID: ${chapterId}, Name: ${chapterName}`);
+            
+            // 顯示自定義確認對話框
+            document.getElementById('confirmMessage').innerHTML = 
+                `確定要刪除分會「<strong>${chapterName}</strong>」嗎？<br><br>
+                <small style="color: #666;">注意：如果該分會有會員，將會被設為停用狀態而非刪除。</small>`;
+            
+            document.getElementById('confirmModal').style.display = 'block';
+            
+            // 設置確認按鈕的點擊事件
+            document.getElementById('confirmDeleteBtn').onclick = function() {
+                debugLog('User confirmed deletion');
+                closeConfirmModal();
+                performDeleteChapter(chapterId, chapterName);
+            };
+        }
+        
+        // 執行刪除分會
+        async function performDeleteChapter(chapterId, chapterName) {
+            debugLog('Proceeding with deletion...');
+            
+            try {
+                debugLog(`Making DELETE request to: /api/admin/chapters/${chapterId}`);
+                const response = await fetch(`/api/admin/chapters/${chapterId}`, {
+                    method: 'DELETE'
+                });
+                
+                debugLog(`Response status: ${response.status}`);
+                const result = await response.json();
+                debugLog(`Response result: ${JSON.stringify(result)}`);
+                
+                if (result.success) {
+                    showAlert(result.message, 'success');
+                    loadChapters();
+                } else {
+                    showAlert(result.message, 'error');
+                }
+            } catch (error) {
+                debugLog(`Error in deleteChapter: ${error.message}`);
+                showAlert('刪除分會失敗', 'error');
+            }
+        }
+        
+        // 關閉確認對話框
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').style.display = 'none';
+        }
+        
+        // 查看分會成員
+        async function viewChapterMembers(chapterId, chapterName) {
+            debugLog(`viewChapterMembers called with ID: ${chapterId}, Name: ${chapterName}`);
+            
+            // 設置模態框標題
+            document.getElementById('membersModalTitle').textContent = `${chapterName} - 成員列表`;
+            
+            // 顯示模態框和載入狀態
+            document.getElementById('membersModal').style.display = 'block';
+            document.getElementById('membersLoading').style.display = 'block';
+            document.getElementById('membersList').style.display = 'none';
+            
+            try {
+                const response = await fetch(`/api/admin/chapters/${chapterId}/members`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayMembers(result.members);
+                } else {
+                    showAlert(result.message, 'error');
+                    closeMembersModal();
+                }
+            } catch (error) {
+                debugLog(`Error in viewChapterMembers: ${error.message}`);
+                showAlert('載入成員列表失敗', 'error');
+                closeMembersModal();
+            }
+        }
+        
+        // 顯示成員列表
+        function displayMembers(members) {
+            const membersList = document.getElementById('membersList');
+            
+            // 計算統計數據
+            const stats = {
+                total: members.length,
+                approved: members.filter(m => m.status === 'approved').length,
+                pending: members.filter(m => m.status === 'pending').length,
+                rejected: members.filter(m => m.status === 'rejected').length
+            };
+            
+            let html = `
+                <div class="members-summary">
+                    <h4>成員統計</h4>
+                    <div class="members-stats">
+                        <div class="stat-item">
+                            <div class="stat-number">${stats.total}</div>
+                            <div class="stat-label">總計</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" style="color: #27ae60;">${stats.approved}</div>
+                            <div class="stat-label">已批准</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" style="color: #f39c12;">${stats.pending}</div>
+                            <div class="stat-label">待審核</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" style="color: #e74c3c;">${stats.rejected}</div>
+                            <div class="stat-label">已拒絕</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            if (members.length === 0) {
+                html += `
+                    <div class="empty-state">
+                        <i class="fas fa-users"></i>
+                        <h3>暫無成員</h3>
+                        <p>此分會目前還沒有任何成員</p>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <table class="members-table">
+                        <thead>
+                            <tr>
+                                <th>姓名</th>
+                                <th>公司</th>
+                                <th>職位</th>
+                                <th>行業</th>
+                                <th>聯絡方式</th>
+                                <th>狀態</th>
+                                <th>加入時間</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                members.forEach(member => {
+                    const statusClass = `status-${member.status}`;
+                    const statusText = {
+                        'approved': '已批准',
+                        'pending': '待審核',
+                        'rejected': '已拒絕'
+                    }[member.status] || member.status;
+                    
+                    const joinDate = new Date(member.created_at).toLocaleDateString('zh-TW');
+                    
+                    html += `
+                        <tr>
+                            <td>
+                                <strong>${member.name}</strong>
+                                ${member.expertise ? `<br><small style="color: #666;">${member.expertise}</small>` : ''}
+                            </td>
+                            <td>${member.company}</td>
+                            <td>${member.position}</td>
+                            <td>${member.industry}</td>
+                            <td>
+                                <div style="font-size: 0.9rem;">
+                                    <div><i class="fas fa-envelope"></i> ${member.email}</div>
+                                    <div><i class="fas fa-phone"></i> ${member.phone}</div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="member-status ${statusClass}">${statusText}</span>
+                            </td>
+                            <td>${joinDate}</td>
+                        </tr>
+                    `;
+                });
+                
+                html += `
+                        </tbody>
+                    </table>
+                `;
+            }
+            
+            membersList.innerHTML = html;
+            
+            // 隱藏載入狀態，顯示成員列表
+            document.getElementById('membersLoading').style.display = 'none';
+            document.getElementById('membersList').style.display = 'block';
+        }
+        
+        // 關閉成員列表模態框
+        function closeMembersModal() {
+            document.getElementById('membersModal').style.display = 'none';
+        }
+
+        // 關閉分會模態框
+        function closeChapterModal() {
+            document.getElementById('chapterModal').style.display = 'none';
+            currentEditingChapter = null;
+        }
+
+        // 提交分會表單
+        async function submitChapterForm() {
+            debugLog('submitChapterForm called');
+            const formData = {
+                name: document.getElementById('chapterName').value.trim(),
+                location: document.getElementById('chapterLocation').value.trim(),
+                description: document.getElementById('chapterDescription').value.trim(),
+                contact_person: document.getElementById('contactPerson').value.trim(),
+                contact_phone: document.getElementById('contactPhone').value.trim(),
+                contact_email: document.getElementById('contactEmail').value.trim(),
+                status: document.getElementById('chapterStatus').value
+            };
+            
+            // 驗證必填欄位
+            if (!formData.name || !formData.location || !formData.contact_person || !formData.contact_phone || !formData.contact_email) {
+                showAlert('請填寫所有必填欄位', 'error');
+                return;
+            }
+            
+            // 驗證電子郵件格式
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(formData.contact_email)) {
+                showAlert('請輸入有效的電子郵件地址', 'error');
+                return;
+            }
+            
+            try {
+                const url = currentEditingChapter 
+                    ? `/api/admin/chapters/${currentEditingChapter}`
+                    : '/api/admin/chapters';
+                const method = currentEditingChapter ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert(result.message, 'success');
+                    closeChapterModal();
+                    loadChapters();
+                } else {
+                    showAlert(result.message, 'error');
+                }
+            } catch (error) {
+                showAlert('提交分會資料失敗', 'error');
+            }
+        }
+
+        // 清空會員資料相關函數
+        function showClearMembersConfirm() {
+            document.getElementById('clearMembersModal').style.display = 'block';
+            document.getElementById('clearConfirmInput').value = '';
+            document.getElementById('confirmClearBtn').disabled = true;
+            
+            // 監聽輸入框變化
+            const input = document.getElementById('clearConfirmInput');
+            input.addEventListener('input', function() {
+                const confirmBtn = document.getElementById('confirmClearBtn');
+                if (this.value === '清空資料') {
+                    confirmBtn.disabled = false;
+                    confirmBtn.style.background = '#e74c3c';
+                } else {
+                    confirmBtn.disabled = true;
+                    confirmBtn.style.background = '#ccc';
+                }
+            });
+        }
+
+        function closeClearMembersModal() {
+            document.getElementById('clearMembersModal').style.display = 'none';
+        }
+
+        async function confirmClearMembers() {
+            const input = document.getElementById('clearConfirmInput');
+            if (input.value !== '清空資料') {
+                showAlert('請正確輸入確認文字', 'error');
+                return;
+            }
+
+            try {
+                // 顯示載入狀態
+                const confirmBtn = document.getElementById('confirmClearBtn');
+                const originalText = confirmBtn.innerHTML;
+                confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 清空中...';
+                confirmBtn.disabled = true;
+
+                const response = await fetch('/api/admin/clear-members', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(result.message, 'success');
+                    closeClearMembersModal();
+                    
+                    // 重新載入相關數據
+                    loadDashboardStats();
+                    loadPendingMembers();
+                    loadChapters();
+                } else {
+                    showAlert(result.message, 'error');
+                }
+            } catch (error) {
+                showAlert('清空會員資料失敗', 'error');
+            } finally {
+                // 恢復按鈕狀態
+                const confirmBtn = document.getElementById('confirmClearBtn');
+                confirmBtn.innerHTML = '確認清空';
+                confirmBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

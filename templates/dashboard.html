@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BCI商會引薦系統 - 首頁</title>
+    <link rel="stylesheet" href="../styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1><i class="fas fa-handshake"></i> BCI商會引薦系統</h1>
+            </div>
+            <nav class="nav">
+                <a href="/" class="nav-link">首頁</a>
+                <a href="/member" class="nav-link">會員系統</a>
+                <a href="/login" class="nav-link">登入</a>
+                <a href="/register" class="nav-link">註冊</a>
+                <a href="/admin/login" class="nav-link">管理員</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <section class="hero">
+                <div class="hero-content">
+                    <h2>歡迎來到BCI商會引薦系統</h2>
+                    <p>促進會員間的商務合作與交流，建立互信互利的商業網絡</p>
+                    <div class="hero-buttons">
+                        <a href="/register.html" class="btn btn-primary">
+                            <i class="fas fa-user-plus"></i> 申請加入
+                        </a>
+                        <a href="/login.html" class="btn btn-secondary">
+                            <i class="fas fa-sign-in-alt"></i> 會員登入
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <section class="features">
+                <h3>系統功能</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-handshake"></i>
+                        </div>
+                        <h4>會員引薦</h4>
+                        <p>會員間互相引薦業務機會，建立合作關係，追蹤引薦成果</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <h4>商務面談</h4>
+                        <p>安排一對一商務會議，深入了解彼此專業領域與合作可能</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h4>會員目錄</h4>
+                        <p>瀏覽所有會員資訊，搜尋特定行業或專業領域的合作夥伴</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h4>統計分析</h4>
+                        <p>查看引薦成果統計，追蹤商務活動成效與合作成果</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="about">
+                <h3>關於BCI商會</h3>
+                <div class="about-content">
+                    <p>BCI商會致力於促進會員間的商務合作與交流，透過專業的引薦系統和面談機制，幫助會員建立互信互利的商業網絡。我們相信透過會員間的相互支持與合作，能夠創造更大的商業價值和成功機會。</p>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <div class="stat-number" id="totalMembers">0</div>
+                            <div class="stat-label">活躍會員</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="totalReferrals">0</div>
+                            <div class="stat-label">成功引薦</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="totalMeetings">0</div>
+                            <div class="stat-label">商務會議</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="totalReferralAmount">NT$ 0</div>
+                            <div class="stat-label">總引薦金額</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 BCI商會引薦系統. 版權所有.</p>
+        </div>
+    </footer>
+
+    <script>
+        // 載入統計數據
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const stats = data.stats;
+                    document.getElementById('totalMembers').textContent = stats.approvedMembers || '0';
+                    document.getElementById('totalReferrals').textContent = stats.totalReferrals || '0';
+                    document.getElementById('totalMeetings').textContent = stats.totalMeetings || '0';
+                    document.getElementById('totalReferralAmount').textContent = 'NT$ ' + ((stats.totalReferralAmount || 0).toLocaleString());
+                } else {
+                    // 如果API調用失敗，使用預設值
+                    document.getElementById('totalMembers').textContent = '0';
+                    document.getElementById('totalReferrals').textContent = '0';
+                    document.getElementById('totalMeetings').textContent = '0';
+                    document.getElementById('totalReferralAmount').textContent = 'NT$ 0';
+                }
+            } catch (error) {
+                console.error('載入統計數據失敗:', error);
+                // 如果發生錯誤，使用預設值
+                document.getElementById('totalMembers').textContent = '0';
+                document.getElementById('totalReferrals').textContent = '0';
+                document.getElementById('totalMeetings').textContent = '0';
+                document.getElementById('totalReferralAmount').textContent = 'NT$ 0';
+            }
+        }
+
+        // 頁面載入完成後執行
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStats();
+        });
+    </script>
+</body>
+</html>
